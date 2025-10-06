@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css" />
+    <title>Pick.le: Pick your pics 🥒</title>
+    
+    <script src="https://cdn.jsdelivr.net/npm/vue@2.7.13"></script>
+    <script src="https://unpkg.com/vue-silentbox@2.3.1/dist/vue-silentbox.min.js"></script>
+  </head>
+  <body>
+    <div class="container" id="app">
+      <header>
+        <h1>Pick.le: Pick your pics 🥒</h1>
+        <h2>{{ callToAction }}</h2>
+      </header>
+      <silent-box :gallery="gallery"></silent-box>
+    </div>
+
+    <script>
+      Vue.use(VueSilentbox.default);
+      const app = new Vue({
+        el: "#app",
+        data() {
+          return {
+            callToAction: "Fetching some adorable kitties for you...",
+            gallery: [],
+          };
+        },
+        methods: {
+          async loadImages() {
+            try {
+              const response = await fetch("https://api.thecatapi.com/v1/images/search?limit=12");
+              const data = await response.json();
+              
+              this.gallery = data.map(cat => ({
+                src: cat.url,
+                description: "A cute cat",
+                alt: "A cat",
+                thumbnailWidth: "250px"
+              }));
+
+              this.callToAction = "Click a photo to enlarge it!";
+              
+            } catch (error) {
+              console.error("Error fetching images:", error);
+              this.callToAction = "Couldn't fetch photos. Here are some classics!";
+              
+              this.gallery = [
+                { src: "https://placekitten.com/500/500", description: "Look at this kitteh", alt: "A kitteh" },
+                { src: "https://placekitten.com/500/501", description: "Another Kitteh", alt: "Cutie" },
+                { src: "https://placekitten.com/500/502", description: "A classic kitteh", alt: "Classic kitteh" },
+                { src: "https://placekitten.com/500/503", description: "A fluffy kitteh", alt: "Fluffy kitteh" },
+              ];
+            }
+          },
+        },
+        mounted() {
+          this.loadImages();
+        },
+      });
+    </script>
+  </body>
+</html>
